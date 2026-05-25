@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WorkLedger</title>
+    <link rel="stylesheet" href="styles.css?v=20260525-1">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Folders">
+        <div class="brand">
+          <div class="brand-mark">WL</div>
+          <div>
+            <h1>WorkLedger</h1>
+            <p>Offline work control</p>
+          </div>
+        </div>
+
+        <button class="primary-action" id="addTaskBtn" type="button">
+          <span>+</span>
+          New work item
+        </button>
+
+        <section class="panel-block">
+          <div class="block-title">
+            <span>Folders</span>
+            <button class="icon-button" id="addFolderBtn" type="button" title="Add folder">+</button>
+          </div>
+          <div class="folder-list" id="folderList"></div>
+        </section>
+
+        <section class="panel-block sync-block">
+          <div class="block-title">
+            <span>Data</span>
+          </div>
+          <div class="sync-grid">
+            <button id="exportJsonBtn" type="button">Export JSON</button>
+            <button id="connectFileBtn" type="button">Autosave file</button>
+            <label class="file-button">
+              Import JSON
+              <input id="importJsonInput" type="file" accept="application/json">
+            </label>
+          </div>
+          <p id="saveState" class="save-state">Autosaved</p>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Command center</p>
+            <h2 id="activeFolderTitle">All work</h2>
+          </div>
+          <div class="topbar-actions">
+            <button id="reportBtn" type="button">Generate report</button>
+            <button id="sampleBtn" type="button">Load sample</button>
+          </div>
+        </header>
+
+        <section class="metrics" aria-label="Task metrics">
+          <article class="metric-card">
+            <span>Total</span>
+            <strong id="metricTotal">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>In progress</span>
+            <strong id="metricProgress">0</strong>
+          </article>
+          <article class="metric-card warning">
+            <span>Due soon</span>
+            <strong id="metricSoon">0</strong>
+          </article>
+          <article class="metric-card danger">
+            <span>Overdue</span>
+            <strong id="metricOverdue">0</strong>
+          </article>
+        </section>
+
+        <section class="controls" aria-label="Filters">
+          <div class="search-wrap">
+            <span>Search</span>
+            <input id="searchInput" type="search" placeholder="Search title, notes, owner, tags">
+          </div>
+          <select id="statusFilter" aria-label="Status filter">
+            <option value="all">All statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In progress</option>
+            <option value="Complete">Complete</option>
+            <option value="Blocked">Blocked</option>
+          </select>
+          <select id="priorityFilter" aria-label="Priority filter">
+            <option value="all">All priorities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </section>
+
+        <section class="board" id="board" aria-label="Work board"></section>
+      </main>
+
+      <aside class="detail-panel" aria-label="Work item details">
+        <form id="taskForm">
+          <div class="detail-head">
+            <div>
+              <p class="eyebrow">Work item</p>
+              <h2 id="detailTitle">No item selected</h2>
+            </div>
+            <button id="deleteTaskBtn" class="icon-button danger-button" type="button" title="Delete item">x</button>
+          </div>
+
+          <label>
+            Title
+            <input id="taskTitle" name="title" type="text" placeholder="Select or create an item">
+          </label>
+
+          <label>
+            Details
+            <textarea id="taskDetails" name="details" rows="4" placeholder="Scope, links, decisions, blockers"></textarea>
+          </label>
+
+          <div class="form-grid">
+            <label>
+              Status
+              <select id="taskStatus" name="status">
+                <option>Pending</option>
+                <option>In Progress</option>
+                <option>Complete</option>
+                <option>Blocked</option>
+              </select>
+            </label>
+            <label>
+              Priority
+              <select id="taskPriority" name="priority">
+                <option>Critical</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              Deadline
+              <input id="taskDeadline" name="deadline" type="date">
+            </label>
+            <label>
+              Owner
+              <input id="taskOwner" name="owner" type="text" placeholder="Person/team">
+            </label>
+          </div>
+
+          <label>
+            Folder
+            <select id="taskFolder" name="folder"></select>
+          </label>
+
+          <label>
+            Tags
+            <input id="taskTags" name="tags" type="text" placeholder="comma, separated, tags">
+          </label>
+
+          <label>
+            Notes
+            <textarea id="taskNotes" name="notes" rows="6" placeholder="Progress notes and decisions"></textarea>
+          </label>
+
+          <div class="detail-actions">
+            <button id="saveTaskBtn" class="primary-action compact-action" type="button">Save item</button>
+            <button id="cancelDraftBtn" type="button">Cancel draft</button>
+          </div>
+        </form>
+      </aside>
+    </div>
+
+    <dialog id="reportDialog">
+      <div class="report-toolbar">
+        <div>
+          <p class="eyebrow">PDF report</p>
+          <h2>Work report</h2>
+        </div>
+        <div>
+          <select id="reportScope" aria-label="Report scope">
+            <option value="all">All tasks</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In progress</option>
+            <option value="Complete">Complete</option>
+            <option value="Blocked">Blocked</option>
+            <option value="overdue">Overdue</option>
+            <option value="soon">Due soon</option>
+          </select>
+          <button id="printReportBtn" type="button">Print / save PDF</button>
+          <button id="closeReportBtn" type="button">Close</button>
+        </div>
+      </div>
+      <div id="reportOutput" class="report-output"></div>
+    </dialog>
+
+    <script src="app.js?v=20260525-1"></script>
+  </body>
+</html>
