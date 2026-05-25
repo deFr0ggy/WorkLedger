@@ -34,7 +34,7 @@ WorkLedger gives you one focused command center for managing work:
 Open `index.html` in a browser:
 
 ```text
-file:///Users/frogman/Documents/New%20project/index.html
+file:///<PATH>/index.html
 ```
 
 No install step is required. No internet connection is required.
