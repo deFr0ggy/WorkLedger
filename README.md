@@ -1,4 +1,5 @@
 # WorkLedger
+![](/avatar.png)
 
 **A sleek offline work tracking dashboard powered by JSON.**
 
